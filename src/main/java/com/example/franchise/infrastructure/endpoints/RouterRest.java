@@ -39,7 +39,9 @@ public class RouterRest {
                     path = "/franchise", method = RequestMethod.POST, beanClass = FranchiseHandler.class, beanMethod = "addFranchise",
                     operation = @Operation(operationId = "addFranchise", summary = "Add a new franchise", tags = {"Franchises"},
                             requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = FranchiseDto.class))),
-                            responses = {@ApiResponse(responseCode = "200", description = "Franchise added")}
+                            responses = {@ApiResponse(responseCode = "200", description = "Franchise added",
+                                    content = @Content(schema = @Schema(implementation = FranchiseDto.class))),
+                            }
                     )
             ),
             @RouterOperation(
