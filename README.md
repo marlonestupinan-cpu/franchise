@@ -40,7 +40,7 @@ First, build the application JAR and then create the local Docker image.
 
 ### Step 2: Deploy Base Infrastructure (Terraform)
 
-Navigate to the `terraform/` directory containing your `.tf` files.
+Navigate to the `terraform-project/` directory containing the `.tf` files.
 
 1.  **Initialize Terraform:**
     This downloads the required AWS provider.
