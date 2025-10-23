@@ -81,7 +81,9 @@ public class RouterRest {
                     path = "/product", method = RequestMethod.POST, beanClass = ProductHandler.class, beanMethod = "addProduct",
                     operation = @Operation(operationId = "addProduct", summary = "Add a new product", tags = {"Products"},
                             requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = ProductDto.class))),
-                            responses = {@ApiResponse(responseCode = "200", description = "Product added")}
+                            responses = {@ApiResponse(responseCode = "200", description = "Product added",
+                                    content = @Content(schema = @Schema(implementation = ProductDto.class)))
+                            }
                     )
             ),
             @RouterOperation(
