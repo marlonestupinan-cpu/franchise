@@ -13,6 +13,7 @@ import org.mapstruct.ReportingPolicy;
 )
 public interface IBranchDtoMapper {
     @Mapping(source = "idFranchise", target = "franchise")
+    @Mapping(target = "id", ignore = true)
     Branch toBranch(BranchDto branchDto);
 
     @Mapping(source = "franchise", target = "idFranchise")

@@ -22,9 +22,10 @@ public class BranchHandler extends BaseHandler {
                 .bodyToMono(BranchDto.class)
                 .map(branchDtoMapper::toBranch)
                 .flatMap(branchServicePort::addBranch)
+                .map(branchDtoMapper::toDto)
                 .flatMap(branch -> ServerResponse
                         .ok()
-                        .bodyValue(BRANCH_ADDED.getMessage())
+                        .bodyValue(branch)
                 )
                 .transform(errorHandler());
     }

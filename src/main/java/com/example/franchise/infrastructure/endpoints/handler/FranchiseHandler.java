@@ -24,9 +24,10 @@ public class FranchiseHandler extends BaseHandler {
                 .bodyToMono(FranchiseDto.class)
                 .map(franchiseDtoMapper::toFranchise)
                 .flatMap(franchiseServicePort::addFranchise)
+                .map(franchiseDtoMapper::toDto)
                 .flatMap(franchise -> ServerResponse
                         .ok()
-                        .bodyValue(FRANCHISE_ADDED.getMessage()))
+                        .bodyValue(franchise))
                 .transform(errorHandler());
     }
 

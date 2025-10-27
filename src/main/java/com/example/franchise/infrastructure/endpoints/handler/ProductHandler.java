@@ -24,8 +24,9 @@ public class ProductHandler extends BaseHandler {
                 .bodyToMono(ProductDto.class)
                 .map(productDtoMapper::toProduct)
                 .flatMap(productServicePort::addProduct)
+                .map(productDtoMapper::toDto)
                 .flatMap(product -> ServerResponse
-                        .ok().bodyValue(PRODUCT_ADDED.getMessage()))
+                        .ok().bodyValue(product))
                 .transform(errorHandler());
     }
 

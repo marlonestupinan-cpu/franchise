@@ -15,6 +15,7 @@ import org.mapstruct.ReportingPolicy;
 )
 public interface IProductDtoMapper {
     @Mapping(source = "idBranch", target = "branch")
+    @Mapping(target = "id", ignore = true)
     Product toProduct(ProductDto productDto);
     @Mapping(source = "branch", target = "idBranch")
     ProductDto toDto(Product product);

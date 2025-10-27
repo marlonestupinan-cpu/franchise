@@ -39,7 +39,9 @@ public class RouterRest {
                     path = "/franchise", method = RequestMethod.POST, beanClass = FranchiseHandler.class, beanMethod = "addFranchise",
                     operation = @Operation(operationId = "addFranchise", summary = "Add a new franchise", tags = {"Franchises"},
                             requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = FranchiseDto.class))),
-                            responses = {@ApiResponse(responseCode = "200", description = "Franchise added")}
+                            responses = {@ApiResponse(responseCode = "200", description = "Franchise added",
+                                    content = @Content(schema = @Schema(implementation = FranchiseDto.class)))
+                            }
                     )
             ),
             @RouterOperation(
@@ -62,7 +64,9 @@ public class RouterRest {
                     path = "/branch", method = RequestMethod.POST, beanClass = BranchHandler.class, beanMethod = "addBranch",
                     operation = @Operation(operationId = "addBranch", summary = "Add a new branch", tags = {"Branches"},
                             requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = BranchDto.class))),
-                            responses = {@ApiResponse(responseCode = "200", description = "Branch added")}
+                            responses = {@ApiResponse(responseCode = "200", description = "Branch added",
+                                    content = @Content(schema = @Schema(implementation = BranchDto.class)))
+                            }
                     )
             ),
             @RouterOperation(
@@ -77,7 +81,9 @@ public class RouterRest {
                     path = "/product", method = RequestMethod.POST, beanClass = ProductHandler.class, beanMethod = "addProduct",
                     operation = @Operation(operationId = "addProduct", summary = "Add a new product", tags = {"Products"},
                             requestBody = @RequestBody(content = @Content(schema = @Schema(implementation = ProductDto.class))),
-                            responses = {@ApiResponse(responseCode = "200", description = "Product added")}
+                            responses = {@ApiResponse(responseCode = "200", description = "Product added",
+                                    content = @Content(schema = @Schema(implementation = ProductDto.class)))
+                            }
                     )
             ),
             @RouterOperation(
