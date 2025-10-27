@@ -12,12 +12,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -162,5 +164,89 @@ class ProductUseCaseTest {
         StepVerifier.create(result)
                 .expectNextMatches(product -> product.getName().equals(newName))
                 .verifyComplete();
+    }
+
+    @Test
+    @DisplayName("getBestByFranchise should return enriched products when branches are found")
+    void getBestByFranchise_shouldReturnEnrichedProducts_whenBranchesFound() {
+        // Arrange
+        Long franchiseId = 1L;
+        Long branchId1 = 10L;
+        Long branchId2 = 11L;
+
+        Branch branch1 = new Branch(branchId1, "Branch A", null);
+        Branch branch2 = new Branch(branchId2, "Branch B", null);
+
+        Product product1 = new Product();
+        product1.setId(100L);
+        Branch tempBranch1 = new Branch();
+        tempBranch1.setId(branchId1);
+        product1.setBranch(tempBranch1);
+
+        Product product2 = new Product();
+        product2.setId(101L);
+        Branch tempBranch2 = new Branch();
+        tempBranch2.setId(branchId2);
+        product2.setBranch(tempBranch2);
+
+        when(productPersistencePort.getBestProductFromFranchise(franchiseId))
+                .thenReturn(Flux.just(product1, product2));
+        when(branchServicePort.getBranch(branchId1)).thenReturn(Mono.just(branch1));
+        when(branchServicePort.getBranch(branchId2)).thenReturn(Mono.just(branch2));
+
+        Flux<Product> result = productUseCase.getBestByFranchise(franchiseId);
+
+        StepVerifier.create(result)
+                .expectNextMatches(p -> p.getId().equals(100L) && p.getBranch() != null && "Branch A".equals(p.getBranch().getName()))
+                .expectNextMatches(p -> p.getId().equals(101L) && p.getBranch() != null && "Branch B".equals(p.getBranch().getName()))
+                .verifyComplete();
+
+        verify(branchServicePort, times(1)).getBranch(branchId1);
+        verify(branchServicePort, times(1)).getBranch(branchId2);
+    }
+
+    @Test
+    @DisplayName("getBestByFranchise should return empty flux when persistence returns empty")
+    void getBestByFranchise_shouldReturnEmpty_whenPersistenceReturnsEmpty() {
+        // Arrange
+        Long franchiseId = 1L;
+        when(productPersistencePort.getBestProductFromFranchise(franchiseId)).thenReturn(Flux.empty());
+
+        // Act
+        Flux<Product> result = productUseCase.getBestByFranchise(franchiseId);
+
+        // Assert
+        StepVerifier.create(result)
+                .expectNextCount(0) // Expect no elements
+                .verifyComplete();
+
+        // Verify branch service was never called
+        verify(branchServicePort, never()).getBranch(anyLong());
+    }
+
+    @Test
+    @DisplayName("getBestByFranchise should return error if branch service fails")
+    void getBestByFranchise_shouldReturnError_whenBranchServiceFails() {
+        // Arrange
+        Long franchiseId = 1L;
+        Long branchId = 10L;
+
+        Product product1 = new Product();
+        product1.setId(100L);
+        Branch branch1 = new Branch();
+        branch1.setId(branchId);
+        product1.setBranch(branch1);
+
+        when(productPersistencePort.getBestProductFromFranchise(franchiseId))
+                .thenReturn(Flux.just(product1));
+        when(branchServicePort.getBranch(branchId)).thenReturn(Mono.error(new BusinessException(TechnicalMessage.BRANCH_NOT_FOUND, branchId.toString())));
+
+        Flux<Product> result = productUseCase.getBestByFranchise(franchiseId);
+
+        StepVerifier.create(result)
+                .expectError(BusinessException.class)
+                .verify();
+
+        verify(branchServicePort, times(1)).getBranch(branchId);
     }
 }

@@ -1,4 +1,4 @@
-# 1. Crear la Virtual Private Cloud (VPC)
+# Crear la Virtual Private Cloud (VPC)
 resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_support   = true
@@ -9,7 +9,7 @@ resource "aws_vpc" "main" {
   }
 }
 
-# 2. Crear un Internet Gateway para dar acceso a internet a la VPC
+# Crear un Internet Gateway para dar acceso a internet a la VPC
 resource "aws_internet_gateway" "gw" {
   vpc_id = aws_vpc.main.id
 
@@ -18,7 +18,7 @@ resource "aws_internet_gateway" "gw" {
   }
 }
 
-# 3. Crear una tabla de rutas para las subredes públicas
+# Crear una tabla de rutas para las subredes públicas
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.main.id
 
@@ -32,7 +32,7 @@ resource "aws_route_table" "public" {
   }
 }
 
-# 4. Tabla de Rutas para Subredes Privadas (Necesaria para el S3 Gateway Endpoint)
+# Tabla de Rutas para Subredes Privadas
 resource "aws_route_table" "private" {
   vpc_id = aws_vpc.main.id
 
@@ -122,7 +122,7 @@ resource "aws_security_group" "vpc_endpoint" {
   }
 }
 
-# Endpoint para SSM (obtener secretos)
+# Endpoint para SSM
 resource "aws_vpc_endpoint" "ssm" {
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_region}.ssm"
@@ -133,7 +133,7 @@ resource "aws_vpc_endpoint" "ssm" {
   security_group_ids = [aws_security_group.vpc_endpoint.id]
 }
 
-# Endpoint para la API de ECR (autorización)
+# Endpoint para la API de ECR
 resource "aws_vpc_endpoint" "ecr_api" {
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_region}.ecr.api"
@@ -155,7 +155,7 @@ resource "aws_vpc_endpoint" "ecr_dkr" {
   security_group_ids = [aws_security_group.vpc_endpoint.id]
 }
 
-# Endpoint de Gateway para S3 (donde se guardan las imágenes)
+# Endpoint de Gateway para S3
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.main.id
   service_name      = "com.amazonaws.${var.aws_region}.s3"
@@ -174,7 +174,6 @@ resource "aws_vpc_endpoint" "logs" {
     aws_subnet.private_a.id,
     aws_subnet.private_b.id
   ]
-  # Reutilizamos el security group que ya creamos para los otros endpoints de interfaz
   security_group_ids = [
     aws_security_group.vpc_endpoint.id
   ]
